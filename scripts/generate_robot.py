@@ -6,6 +6,8 @@ Generate button without the browser).
     python scripts/generate_robot.py --robot humanoid --output-dir generated/tall
     python scripts/generate_robot.py --robot quadruped \
         --overrides experiments/quadruped_variants/bear.yaml
+    
+    python scripts/generate_robot.py --robot spider --output-dir generated/spider --fixed-output-dir
 
 `--robot` names any folder under `src/draft/robots/`. Output: the MJCF,
 `scene.xml`, `parameters_resolved.yaml` and `feasibility_report.yaml`.

@@ -1,0 +1,277 @@
+# tree.yaml: 4-legged, 12-DOF spider. Per leg:
+#   yaw_motor_link (fixed housing, vertical, inside the trunk)
+#   -> yaw_link (hip_yaw, z) -> coxa runs outward (+y on the left side)
+#   -> upper_leg_link (hip_pitch, x) = femur, horizontal outward
+#   -> lower_leg_link (knee, x) = tibia, hanging down, ends in a foot sphere.
+# All four legs are written out (not mirror_of). Every joint axis is -z (yaw) / -x (pitch, knee)
+# on all four legs, so a positive angle is NOT the same anatomical motion on left and right.
+name: torso_link
+type: root
+color: ${torso_color}
+pos: [0, 0, "${lower_leg_link_length + foot_sphere_r + 0.03}"]
+sites:
+  - name: imu
+    pos: [0, 0, 0]
+sensors:
+  - {type: gyro, name: imu_ang_vel, site: imu}
+  - {type: velocimeter, name: imu_lin_vel, site: imu}
+  - {type: accelerometer, name: imu_lin_acc, site: imu}
+  - {type: subtreeangmom, name: root_angmom, body: torso_link}
+
+children:
+
+  - name: fl_yaw_motor_link
+    type: basic
+    pos: ["${hip_x}", "${hip_y}", 0]
+    joint: null
+    geometry:
+      link_l: 0
+      motor_axis: z
+      motor_class: ${hip_yaw_mot}
+      motor_for: hip_yaw
+    children:
+      - name: fl_yaw_link
+        type: basic
+        pos: [0, 0, 0]
+        joint:
+          name: fl_hip_yaw
+          axis: -z
+          range: ${hip_yaw_range}
+          motor_class: ${hip_yaw_mot}
+        geometry:
+          link_axis: y
+          link_l: ${coxa_length}
+          link_mass_class: hip_link
+          motor_axis: x
+          motor_class: ${hip_pitch_mot}
+          motor_for: hip_pitch
+        children:
+          - name: fl_upper_leg_link
+            type: basic
+            pos: [0, "${coxa_length}", 0]
+            joint:
+              name: fl_hip_pitch
+              axis: -x
+              range: ${hip_pitch_range}
+              motor_class: ${hip_pitch_mot}
+            geometry:
+              link_axis: y
+              link_l: ${upper_leg_link_length}
+              link_mass_class: thigh
+              link_render_r: ${upper_leg_link_render_r}
+              motor_axis: x
+              motor_class: ${knee_mot}
+              motor_for: knee
+            children:
+              - name: fl_lower_leg_link
+                type: sphere
+                pos: [0, "${upper_leg_link_length}", 0]
+                joint:
+                  name: fl_knee
+                  axis: -x
+                  range: ${knee_range}
+                  motor_class: ${knee_mot}
+                geometry:
+                  link_axis: z
+                  link_l: ${lower_leg_link_length}
+                  link_mass_class: shank
+                  link_rho: ${shank_rho}
+                  link_render_r: ${lower_leg_link_render_r}
+                  sphere_dir: -1
+                  sphere_r: ${foot_sphere_r}
+                  sphere_color: ${foot_color}
+                sites:
+                  - name: fl_foot
+                    pos: [0, 0, "${-lower_leg_link_length}"]
+
+  - name: fr_yaw_motor_link
+    type: basic
+    pos: ["${hip_x}", "${-hip_y}", 0]
+    joint: null
+    geometry:
+      link_l: 0
+      motor_axis: z
+      motor_class: ${hip_yaw_mot}
+      motor_for: hip_yaw
+    children:
+      - name: fr_yaw_link
+        type: basic
+        pos: [0, 0, 0]
+        joint:
+          name: fr_hip_yaw
+          axis: -z
+          range: ${hip_yaw_range}
+          motor_class: ${hip_yaw_mot}
+        geometry:
+          link_axis: -y
+          link_l: ${coxa_length}
+          link_mass_class: hip_link
+          motor_axis: x
+          motor_class: ${hip_pitch_mot}
+          motor_for: hip_pitch
+        children:
+          - name: fr_upper_leg_link
+            type: basic
+            pos: [0, "${-coxa_length}", 0]
+            joint:
+              name: fr_hip_pitch
+              axis: -x
+              range: ${hip_pitch_range}
+              motor_class: ${hip_pitch_mot}
+            geometry:
+              link_axis: -y
+              link_l: ${upper_leg_link_length}
+              link_mass_class: thigh
+              link_render_r: ${upper_leg_link_render_r}
+              motor_axis: x
+              motor_class: ${knee_mot}
+              motor_for: knee
+            children:
+              - name: fr_lower_leg_link
+                type: sphere
+                pos: [0, "${-upper_leg_link_length}", 0]
+                joint:
+                  name: fr_knee
+                  axis: -x
+                  range: ${knee_range}
+                  motor_class: ${knee_mot}
+                geometry:
+                  link_axis: z
+                  link_l: ${lower_leg_link_length}
+                  link_mass_class: shank
+                  link_rho: ${shank_rho}
+                  link_render_r: ${lower_leg_link_render_r}
+                  sphere_dir: -1
+                  sphere_r: ${foot_sphere_r}
+                  sphere_color: ${foot_color}
+                sites:
+                  - name: fr_foot
+                    pos: [0, 0, "${-lower_leg_link_length}"]
+
+  - name: rl_yaw_motor_link
+    type: basic
+    pos: ["${-hip_x}", "${hip_y}", 0]
+    joint: null
+    geometry:
+      link_l: 0
+      motor_axis: z
+      motor_class: ${hip_yaw_mot}
+      motor_for: hip_yaw
+    children:
+      - name: rl_yaw_link
+        type: basic
+        pos: [0, 0, 0]
+        joint:
+          name: rl_hip_yaw
+          axis: -z
+          range: ${hip_yaw_range}
+          motor_class: ${hip_yaw_mot}
+        geometry:
+          link_axis: y
+          link_l: ${coxa_length}
+          link_mass_class: hip_link
+          motor_axis: x
+          motor_class: ${hip_pitch_mot}
+          motor_for: hip_pitch
+        children:
+          - name: rl_upper_leg_link
+            type: basic
+            pos: [0, "${coxa_length}", 0]
+            joint:
+              name: rl_hip_pitch
+              axis: -x
+              range: ${hip_pitch_range}
+              motor_class: ${hip_pitch_mot}
+            geometry:
+              link_axis: y
+              link_l: ${upper_leg_link_length}
+              link_mass_class: thigh
+              link_render_r: ${upper_leg_link_render_r}
+              motor_axis: x
+              motor_class: ${knee_mot}
+              motor_for: knee
+            children:
+              - name: rl_lower_leg_link
+                type: sphere
+                pos: [0, "${upper_leg_link_length}", 0]
+                joint:
+                  name: rl_knee
+                  axis: -x
+                  range: ${knee_range}
+                  motor_class: ${knee_mot}
+                geometry:
+                  link_axis: z
+                  link_l: ${lower_leg_link_length}
+                  link_mass_class: shank
+                  link_rho: ${shank_rho}
+                  link_render_r: ${lower_leg_link_render_r}
+                  sphere_dir: -1
+                  sphere_r: ${foot_sphere_r}
+                  sphere_color: ${foot_color}
+                sites:
+                  - name: rl_foot
+                    pos: [0, 0, "${-lower_leg_link_length}"]
+
+  - name: rr_yaw_motor_link
+    type: basic
+    pos: ["${-hip_x}", "${-hip_y}", 0]
+    joint: null
+    geometry:
+      link_l: 0
+      motor_axis: z
+      motor_class: ${hip_yaw_mot}
+      motor_for: hip_yaw
+    children:
+      - name: rr_yaw_link
+        type: basic
+        pos: [0, 0, 0]
+        joint:
+          name: rr_hip_yaw
+          axis: -z
+          range: ${hip_yaw_range}
+          motor_class: ${hip_yaw_mot}
+        geometry:
+          link_axis: -y
+          link_l: ${coxa_length}
+          link_mass_class: hip_link
+          motor_axis: x
+          motor_class: ${hip_pitch_mot}
+          motor_for: hip_pitch
+        children:
+          - name: rr_upper_leg_link
+            type: basic
+            pos: [0, "${-coxa_length}", 0]
+            joint:
+              name: rr_hip_pitch
+              axis: -x
+              range: ${hip_pitch_range}
+              motor_class: ${hip_pitch_mot}
+            geometry:
+              link_axis: -y
+              link_l: ${upper_leg_link_length}
+              link_mass_class: thigh
+              link_render_r: ${upper_leg_link_render_r}
+              motor_axis: x
+              motor_class: ${knee_mot}
+              motor_for: knee
+            children:
+              - name: rr_lower_leg_link
+                type: sphere
+                pos: [0, "${-upper_leg_link_length}", 0]
+                joint:
+                  name: rr_knee
+                  axis: -x
+                  range: ${knee_range}
+                  motor_class: ${knee_mot}
+                geometry:
+                  link_axis: z
+                  link_l: ${lower_leg_link_length}
+                  link_mass_class: shank
+                  link_rho: ${shank_rho}
+                  link_render_r: ${lower_leg_link_render_r}
+                  sphere_dir: -1
+                  sphere_r: ${foot_sphere_r}
+                  sphere_color: ${foot_color}
+                sites:
+                  - name: rr_foot
+                    pos: [0, 0, "${-lower_leg_link_length}"]

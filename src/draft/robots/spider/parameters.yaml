@@ -1,0 +1,76 @@
+# parameters.yaml: 4-legged, 12-DOF "spider": hexapod-style legs (hip YAW, femur
+# pitch, tibia pitch), a long body, two legs per side. Derived from ../quadruped.
+#
+# ASSUMED actuator (replace with yours): ~10 N·m peak, 30 rad/s no-load, 9:1,
+# a small QDD/planetary module. One class for all 12 joints.
+L_motor_effort:   6.0
+L_motor_velocity: 45.0
+L_motor_gear:      9.0
+# Asserted, not fitted (no trend covers gearbox losses).
+L_motor_friction: 0.02
+L_motor_damping:  0.002
+
+hip_yaw_mot:   L
+hip_pitch_mot: L    # femur: first pitch joint, at the end of the coxa
+knee_mot:      L    # tibia
+
+# Keys declare the segments; values are replaced by the quadruped population's medians.
+thigh_rho: 370.7
+shank_rho: 637.1
+motor_rho: 2700.0   # fallback only
+torso_rho: 150.0
+
+mass_composition_reference: quadruped
+# Allometry size metric: femur + tibia.
+size_metric_expr: ${upper_leg_link_length + lower_leg_link_length}
+
+# Roles/geoms allowed inside the trunk mesh: the vertical yaw housing, and the
+# coxa members, which start at the yaw axis inside the trunk wall.
+structure_overlap_allowed:
+  - hip_yaw
+  - fl_yaw_link_link
+  - fr_yaw_link_link
+  - rl_yaw_link_link
+  - rr_yaw_link_link
+
+link_render_radius_scale: 0.70
+upper_leg_link_render_r: ${min(knee_motor_L / 2, knee_motor_r) * link_render_radius_scale}
+lower_leg_link_render_r: ${upper_leg_link_render_r * lower_leg_render_scale}
+lower_leg_render_scale: 0.8
+foot_sphere_scale: 1.5
+foot_sphere_r: ${lower_leg_link_render_r * foot_sphere_scale}
+
+# Body: long, narrow, flat. torso_ly must be wide enough that the left and right
+# yaw housings (vertical cylinders) don't touch: >= 2*(2*r + margin).
+torso_lx: 0.24
+torso_ly: 0.16
+torso_lz: 0.06
+torso_chamfer: 0.35
+link_motor_penetration: 0.005
+torso_mesh_standoff: ${link_motor_penetration}
+# 1: draw the trunk at least tall enough to contain the yaw housings.
+torso_mesh_cover: 1.0
+
+# Hip placement. Yaw axis sits inside the trunk wall; leg pairs sit near the ends.
+# Outboard shift of every yaw axis (and its housing) from the flush-inside-the-wall position.
+# 0 buries the housing in the trunk; positive values move the whole hip out from the body.
+coxa_offset: 0.02
+hip_y: ${torso_ly / 2 - hip_yaw_motor_r - torso_mesh_standoff + coxa_offset}
+hip_x: ${torso_lx / 2 - hip_yaw_motor_r - 0.02}
+
+# Leg segments. Coxa: yaw axis -> femur-pitch axis (must clear two actuator radii).
+coxa_length: 0.075
+upper_leg_link_length: 0.12     # femur
+lower_leg_link_length: 0.16     # tibia
+
+# Joint ranges (rad). Neutral pose: femur horizontal, pointing outward; tibia vertical.
+# All legs share the same joint axis vectors (see tree.yaml), so left and right are not sign-symmetric.
+hip_yaw_range: [-0.8, 0.8]
+hip_pitch_range: [-1.0, 1.2]
+knee_range: [-1.2, 1.2]
+
+link_color: 0.294 0.447 0.686 1.0
+motor_color: 0.161 0.243 0.376 1.0
+mot_detail_color: 0.067 0.102 0.161 1.0
+torso_color: 0.294 0.447 0.686 1.0
+foot_color: 0.180 0.275 0.427 1.0
