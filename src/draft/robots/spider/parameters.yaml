@@ -42,9 +42,9 @@ foot_sphere_r: ${lower_leg_link_render_r * foot_sphere_scale}
 
 # Body: long, narrow, flat. torso_ly must be wide enough that the left and right
 # yaw housings (vertical cylinders) don't touch: >= 2*(2*r + margin).
-torso_lx: 0.24
-torso_ly: 0.16
-torso_lz: 0.06
+torso_lx: 0.404
+torso_ly: 0.103
+torso_lz: 0.032
 torso_chamfer: 0.35
 link_motor_penetration: 0.005
 torso_mesh_standoff: ${link_motor_penetration}
@@ -55,13 +55,13 @@ torso_mesh_cover: 1.0
 # Outboard shift of every yaw axis (and its housing) from the flush-inside-the-wall position.
 # 0 buries the housing in the trunk; positive values move the whole hip out from the body.
 coxa_offset: 0.02
-hip_y: ${torso_ly / 2 - hip_yaw_motor_r - torso_mesh_standoff + coxa_offset}
-hip_x: ${torso_lx / 2 - hip_yaw_motor_r - 0.02}
+hip_y: 0.037
+hip_x: 0.046
 
 # Leg segments. Coxa: yaw axis -> femur-pitch axis (must clear two actuator radii).
 coxa_length: 0.075
-upper_leg_link_length: 0.12     # femur
-lower_leg_link_length: 0.16     # tibia
+upper_leg_link_length: 0.121     # femur
+lower_leg_link_length: 0.195     # tibia
 
 # Joint ranges (rad). Neutral pose: femur horizontal, pointing outward; tibia vertical.
 # All legs share the same joint axis vectors (see tree.yaml), so left and right are not sign-symmetric.
@@ -69,8 +69,8 @@ hip_yaw_range: [-0.8, 0.8]
 hip_pitch_range: [-1.0, 1.2]
 knee_range: [-1.2, 1.2]
 
-link_color: 0.294 0.447 0.686 1.0
-motor_color: 0.161 0.243 0.376 1.0
-mot_detail_color: 0.067 0.102 0.161 1.0
-torso_color: 0.294 0.447 0.686 1.0
-foot_color: 0.180 0.275 0.427 1.0
+link_color: 256.0 256.0 256.0 1.0
+motor_color: 0.0 0.0 0.0 1.0
+mot_detail_color: 0.0 0.0 0.0 1.0
+torso_color: 256.0 256.0 256.0 1.0
+foot_color: 256.0 256.0 256.0 1.0
