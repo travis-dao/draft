@@ -1,0 +1,54 @@
+# mesh.yaml: spider body. An elliptical planform lofted from 11 chamfered-box sections
+# swept front-to-back. Section at x = f*torso_a has full width 2*torso_b*sqrt(1 - f^2),
+# so the outline follows x^2/a^2 + y^2/b^2 = 1. Constant height, tall enough for the yaw housings.
+# Sweep along X: a section's lx is world Y and ly is world Z.
+# The tips (|f| = 0.98) keep a small nonzero width so the loft stays valid.
+name:          torso
+axis:          x
+density_param: torso_rho
+chamfer:       0.35
+layers:
+  - {pos: "${torso_a * -0.98}",
+     lx:  "${torso_ly * (1 - 0.98 ** 2) ** 0.5}",
+     ly:  "${max(torso_lz, torso_mesh_cover * (hip_yaw_motor_L + 2 * torso_mesh_standoff))}",
+     chamfer: "${torso_chamfer}"}
+  - {pos: "${torso_a * -0.92}",
+     lx:  "${torso_ly * (1 - 0.92 ** 2) ** 0.5}",
+     ly:  "${max(torso_lz, torso_mesh_cover * (hip_yaw_motor_L + 2 * torso_mesh_standoff))}",
+     chamfer: "${torso_chamfer}"}
+  - {pos: "${torso_a * -0.8}",
+     lx:  "${torso_ly * (1 - 0.8 ** 2) ** 0.5}",
+     ly:  "${max(torso_lz, torso_mesh_cover * (hip_yaw_motor_L + 2 * torso_mesh_standoff))}",
+     chamfer: "${torso_chamfer}"}
+  - {pos: "${torso_a * -0.6}",
+     lx:  "${torso_ly * (1 - 0.6 ** 2) ** 0.5}",
+     ly:  "${max(torso_lz, torso_mesh_cover * (hip_yaw_motor_L + 2 * torso_mesh_standoff))}",
+     chamfer: "${torso_chamfer}"}
+  - {pos: "${torso_a * -0.35}",
+     lx:  "${torso_ly * (1 - 0.35 ** 2) ** 0.5}",
+     ly:  "${max(torso_lz, torso_mesh_cover * (hip_yaw_motor_L + 2 * torso_mesh_standoff))}",
+     chamfer: "${torso_chamfer}"}
+  - {pos: "${torso_a * 0.0}",
+     lx:  "${torso_ly * (1 - 0.0 ** 2) ** 0.5}",
+     ly:  "${max(torso_lz, torso_mesh_cover * (hip_yaw_motor_L + 2 * torso_mesh_standoff))}",
+     chamfer: "${torso_chamfer}"}
+  - {pos: "${torso_a * 0.35}",
+     lx:  "${torso_ly * (1 - 0.35 ** 2) ** 0.5}",
+     ly:  "${max(torso_lz, torso_mesh_cover * (hip_yaw_motor_L + 2 * torso_mesh_standoff))}",
+     chamfer: "${torso_chamfer}"}
+  - {pos: "${torso_a * 0.6}",
+     lx:  "${torso_ly * (1 - 0.6 ** 2) ** 0.5}",
+     ly:  "${max(torso_lz, torso_mesh_cover * (hip_yaw_motor_L + 2 * torso_mesh_standoff))}",
+     chamfer: "${torso_chamfer}"}
+  - {pos: "${torso_a * 0.8}",
+     lx:  "${torso_ly * (1 - 0.8 ** 2) ** 0.5}",
+     ly:  "${max(torso_lz, torso_mesh_cover * (hip_yaw_motor_L + 2 * torso_mesh_standoff))}",
+     chamfer: "${torso_chamfer}"}
+  - {pos: "${torso_a * 0.92}",
+     lx:  "${torso_ly * (1 - 0.92 ** 2) ** 0.5}",
+     ly:  "${max(torso_lz, torso_mesh_cover * (hip_yaw_motor_L + 2 * torso_mesh_standoff))}",
+     chamfer: "${torso_chamfer}"}
+  - {pos: "${torso_a * 0.98}",
+     lx:  "${torso_ly * (1 - 0.98 ** 2) ** 0.5}",
+     ly:  "${max(torso_lz, torso_mesh_cover * (hip_yaw_motor_L + 2 * torso_mesh_standoff))}",
+     chamfer: "${torso_chamfer}"}

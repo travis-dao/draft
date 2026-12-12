@@ -1,8 +1,8 @@
-# parameters.yaml: 4-legged, 12-DOF "spider": hexapod-style legs (hip YAW, femur
-# pitch, tibia pitch), a long body, two legs per side. Derived from ../quadruped.
+# parameters.yaml: 4-legged, 16-DOF "spider": hexapod-style legs (hip YAW, femur
+# pitch, tibia pitch, ankle pitch with a flat rectangular foot), a long body, two legs per side. Derived from ../quadruped.
 #
 # ASSUMED actuator (replace with yours): ~10 N·m peak, 30 rad/s no-load, 9:1,
-# a small QDD/planetary module. One class for all 12 joints.
+# a small QDD/planetary module. One class for all 16 joints.
 L_motor_effort:   6.0
 L_motor_velocity: 45.0
 L_motor_gear:      9.0
@@ -13,11 +13,15 @@ L_motor_damping:  0.002
 hip_yaw_mot:   L
 hip_pitch_mot: L    # femur: first pitch joint, at the end of the coxa
 knee_mot:      L    # tibia
+ankle_mot:     L    # ankle pitch, at the tibia tip; drives the flat foot
 
 # Keys declare the segments; values are replaced by the quadruped population's medians.
 thigh_rho: 370.7
 shank_rho: 637.1
 motor_rho: 2700.0   # fallback only
+# Declares the foot body. The quadruped population has no foot class, so this is the
+# humanoid foot median (301 kg/m3), asserted: the foot is a light shell.
+foot_rho: 301.0
 torso_rho: 150.0
 
 mass_composition_reference: quadruped
@@ -37,8 +41,18 @@ link_render_radius_scale: 0.70
 upper_leg_link_render_r: ${min(knee_motor_L / 2, knee_motor_r) * link_render_radius_scale}
 lower_leg_link_render_r: ${upper_leg_link_render_r * lower_leg_render_scale}
 lower_leg_render_scale: 0.8
-foot_sphere_scale: 1.5
-foot_sphere_r: ${lower_leg_link_render_r * foot_sphere_scale}
+
+# Flat foot: one rectangular box hanging below the ankle axis (x). Its flat bottom is foot_h
+# below the axis; its top is foot_top_drop below the axis (0 = the top starts at the joint).
+# foot_l runs along x, foot_w along y (the leg plane, where the ankle tilts the sole).
+foot_l: 0.02
+foot_w: 0.03
+foot_sole_t: 0.012          # box material below the actuator
+foot_h: ${ankle_motor_r + foot_sole_t}
+# 0 puts the top of the box at the ankle origin, where it overlaps the lower half of the ankle
+# actuator. If that overlap causes contact trouble, set this to ${ankle_motor_r}.
+foot_top_drop: 0.0
+ankle_marker_r: 0.004       # weightless dot drawn at the ankle origin
 
 # Body: long, narrow, flat. torso_ly must be wide enough that the left and right
 # yaw housings (vertical cylinders) don't touch: >= 2*(2*r + margin).
@@ -54,7 +68,6 @@ torso_mesh_cover: 1.0
 # Hip placement. Yaw axis sits inside the trunk wall; leg pairs sit near the ends.
 # Outboard shift of every yaw axis (and its housing) from the flush-inside-the-wall position.
 # 0 buries the housing in the trunk; positive values move the whole hip out from the body.
-coxa_offset: 0.02
 hip_y: 0.037
 hip_x: 0.046
 
@@ -68,6 +81,9 @@ lower_leg_link_length: 0.195     # tibia
 hip_yaw_range: [-0.8, 0.8]
 hip_pitch_range: [-1.0, 1.2]
 knee_range: [-1.2, 1.2]
+# Ankle: 0 = sole level when femur is horizontal and tibia vertical. To keep the sole flat
+# the ankle must cancel (hip_pitch + knee), so the range covers the useful part of that sum.
+ankle_range: [-1.0, 1.0]
 
 link_color: 256.0 256.0 256.0 1.0
 motor_color: 0.0 0.0 0.0 1.0

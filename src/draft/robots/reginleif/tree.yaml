@@ -1,14 +1,16 @@
-# tree.yaml: 4-legged, 12-DOF spider. Per leg:
+# tree.yaml: 4-legged, 16-DOF spider (4 DOF per leg). Per leg:
 #   yaw_motor_link (fixed housing, vertical, inside the trunk)
 #   -> yaw_link (hip_yaw, z) -> coxa runs outward (+y on the left side)
 #   -> upper_leg_link (hip_pitch, x) = femur, horizontal outward
-#   -> lower_leg_link (knee, x) = tibia, hanging down, ends in a foot sphere.
-# All four legs are written out (not mirror_of). Every joint axis is -z (yaw) / -x (pitch, knee)
+#   -> lower_leg_link (knee, x) = tibia, hanging down, carries the ankle actuator at its tip
+#   -> ankle_link (ankle, x) = weightless marker at the pivot
+#   -> foot_link = rectangular box (type: geom) hanging below the ankle, flat bottom at -foot_h.
+# All four legs are written out (not mirror_of). Every joint axis is -z (yaw) / -x (pitch, knee, ankle)
 # on all four legs, so a positive angle is NOT the same anatomical motion on left and right.
 name: torso_link
 type: root
 color: ${torso_color}
-pos: [0, 0, "${lower_leg_link_length + foot_sphere_r + 0.03}"]
+pos: [0, 0, "${lower_leg_link_length + foot_h + 0.03}"]
 sites:
   - name: imu
     pos: [0, 0, 0]
@@ -64,7 +66,7 @@ children:
               motor_for: knee
             children:
               - name: fl_lower_leg_link
-                type: sphere
+                type: basic
                 pos: [0, "${upper_leg_link_length}", 0]
                 joint:
                   name: fl_knee
@@ -72,17 +74,44 @@ children:
                   range: ${knee_range}
                   motor_class: ${knee_mot}
                 geometry:
-                  link_axis: z
+                  link_axis: -z
                   link_l: ${lower_leg_link_length}
                   link_mass_class: shank
                   link_rho: ${shank_rho}
                   link_render_r: ${lower_leg_link_render_r}
-                  sphere_dir: -1
-                  sphere_r: ${foot_sphere_r}
-                  sphere_color: ${foot_color}
-                sites:
-                  - name: fl_foot
+                  motor_axis: x
+                  motor_class: ${ankle_mot}
+                  motor_for: ankle
+                children:
+                  - name: fl_ankle_link          # carries the joint; weightless marker so the pivot is visible
+                    type: geom
                     pos: [0, 0, "${-lower_leg_link_length}"]
+                    joint:
+                      name: fl_ankle
+                      axis: -x
+                      range: ${ankle_range}
+                      motor_class: ${ankle_mot}
+                    geometry:
+                      shape: sphere
+                      r: ${ankle_marker_r}
+                      decorative: true
+                      color: ${mot_detail_color}
+                    children:
+                      - name: fl_foot_link        # the flat-bottomed box, top at foot_top_drop below the joint
+                        type: geom
+                        pos: [0, 0, "${-(foot_h + foot_top_drop) / 2}"]
+                        geometry:
+                          shape: box
+                          r: "${foot_w / 2}"      # required key; lx/ly/lz below override it
+                          lx: ${foot_l}
+                          ly: ${foot_w}
+                          lz: "${foot_h - foot_top_drop}"
+                          rho: ${foot_rho}
+                          role: foot
+                          color: ${foot_color}
+                        sites:
+                          - name: fl_foot
+                            pos: [0, 0, "${-(foot_h - foot_top_drop) / 2}"]
 
   - name: fr_yaw_motor_link
     type: basic
@@ -128,7 +157,7 @@ children:
               motor_for: knee
             children:
               - name: fr_lower_leg_link
-                type: sphere
+                type: basic
                 pos: [0, "${-upper_leg_link_length}", 0]
                 joint:
                   name: fr_knee
@@ -136,17 +165,44 @@ children:
                   range: ${knee_range}
                   motor_class: ${knee_mot}
                 geometry:
-                  link_axis: z
+                  link_axis: -z
                   link_l: ${lower_leg_link_length}
                   link_mass_class: shank
                   link_rho: ${shank_rho}
                   link_render_r: ${lower_leg_link_render_r}
-                  sphere_dir: -1
-                  sphere_r: ${foot_sphere_r}
-                  sphere_color: ${foot_color}
-                sites:
-                  - name: fr_foot
+                  motor_axis: x
+                  motor_class: ${ankle_mot}
+                  motor_for: ankle
+                children:
+                  - name: fr_ankle_link          # carries the joint; weightless marker so the pivot is visible
+                    type: geom
                     pos: [0, 0, "${-lower_leg_link_length}"]
+                    joint:
+                      name: fr_ankle
+                      axis: -x
+                      range: ${ankle_range}
+                      motor_class: ${ankle_mot}
+                    geometry:
+                      shape: sphere
+                      r: ${ankle_marker_r}
+                      decorative: true
+                      color: ${mot_detail_color}
+                    children:
+                      - name: fr_foot_link        # the flat-bottomed box, top at foot_top_drop below the joint
+                        type: geom
+                        pos: [0, 0, "${-(foot_h + foot_top_drop) / 2}"]
+                        geometry:
+                          shape: box
+                          r: "${foot_w / 2}"      # required key; lx/ly/lz below override it
+                          lx: ${foot_l}
+                          ly: ${foot_w}
+                          lz: "${foot_h - foot_top_drop}"
+                          rho: ${foot_rho}
+                          role: foot
+                          color: ${foot_color}
+                        sites:
+                          - name: fr_foot
+                            pos: [0, 0, "${-(foot_h - foot_top_drop) / 2}"]
 
   - name: rl_yaw_motor_link
     type: basic
@@ -192,7 +248,7 @@ children:
               motor_for: knee
             children:
               - name: rl_lower_leg_link
-                type: sphere
+                type: basic
                 pos: [0, "${upper_leg_link_length}", 0]
                 joint:
                   name: rl_knee
@@ -200,17 +256,44 @@ children:
                   range: ${knee_range}
                   motor_class: ${knee_mot}
                 geometry:
-                  link_axis: z
+                  link_axis: -z
                   link_l: ${lower_leg_link_length}
                   link_mass_class: shank
                   link_rho: ${shank_rho}
                   link_render_r: ${lower_leg_link_render_r}
-                  sphere_dir: -1
-                  sphere_r: ${foot_sphere_r}
-                  sphere_color: ${foot_color}
-                sites:
-                  - name: rl_foot
+                  motor_axis: x
+                  motor_class: ${ankle_mot}
+                  motor_for: ankle
+                children:
+                  - name: rl_ankle_link          # carries the joint; weightless marker so the pivot is visible
+                    type: geom
                     pos: [0, 0, "${-lower_leg_link_length}"]
+                    joint:
+                      name: rl_ankle
+                      axis: -x
+                      range: ${ankle_range}
+                      motor_class: ${ankle_mot}
+                    geometry:
+                      shape: sphere
+                      r: ${ankle_marker_r}
+                      decorative: true
+                      color: ${mot_detail_color}
+                    children:
+                      - name: rl_foot_link        # the flat-bottomed box, top at foot_top_drop below the joint
+                        type: geom
+                        pos: [0, 0, "${-(foot_h + foot_top_drop) / 2}"]
+                        geometry:
+                          shape: box
+                          r: "${foot_w / 2}"      # required key; lx/ly/lz below override it
+                          lx: ${foot_l}
+                          ly: ${foot_w}
+                          lz: "${foot_h - foot_top_drop}"
+                          rho: ${foot_rho}
+                          role: foot
+                          color: ${foot_color}
+                        sites:
+                          - name: rl_foot
+                            pos: [0, 0, "${-(foot_h - foot_top_drop) / 2}"]
 
   - name: rr_yaw_motor_link
     type: basic
@@ -256,7 +339,7 @@ children:
               motor_for: knee
             children:
               - name: rr_lower_leg_link
-                type: sphere
+                type: basic
                 pos: [0, "${-upper_leg_link_length}", 0]
                 joint:
                   name: rr_knee
@@ -264,14 +347,41 @@ children:
                   range: ${knee_range}
                   motor_class: ${knee_mot}
                 geometry:
-                  link_axis: z
+                  link_axis: -z
                   link_l: ${lower_leg_link_length}
                   link_mass_class: shank
                   link_rho: ${shank_rho}
                   link_render_r: ${lower_leg_link_render_r}
-                  sphere_dir: -1
-                  sphere_r: ${foot_sphere_r}
-                  sphere_color: ${foot_color}
-                sites:
-                  - name: rr_foot
+                  motor_axis: x
+                  motor_class: ${ankle_mot}
+                  motor_for: ankle
+                children:
+                  - name: rr_ankle_link          # carries the joint; weightless marker so the pivot is visible
+                    type: geom
                     pos: [0, 0, "${-lower_leg_link_length}"]
+                    joint:
+                      name: rr_ankle
+                      axis: -x
+                      range: ${ankle_range}
+                      motor_class: ${ankle_mot}
+                    geometry:
+                      shape: sphere
+                      r: ${ankle_marker_r}
+                      decorative: true
+                      color: ${mot_detail_color}
+                    children:
+                      - name: rr_foot_link        # the flat-bottomed box, top at foot_top_drop below the joint
+                        type: geom
+                        pos: [0, 0, "${-(foot_h + foot_top_drop) / 2}"]
+                        geometry:
+                          shape: box
+                          r: "${foot_w / 2}"      # required key; lx/ly/lz below override it
+                          lx: ${foot_l}
+                          ly: ${foot_w}
+                          lz: "${foot_h - foot_top_drop}"
+                          rho: ${foot_rho}
+                          role: foot
+                          color: ${foot_color}
+                        sites:
+                          - name: rr_foot
+                            pos: [0, 0, "${-(foot_h - foot_top_drop) / 2}"]
